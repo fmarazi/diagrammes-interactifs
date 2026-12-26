@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signing in with an SMS code</title>
+<style>
+:root{ --fond:#FFFFFF;--surface:#FFFFFF;--texte:#1D2130;--doux:#676972;--trait:#83858D;--bord:#C0C1C5;--zone:#F5F5F6;--zonebord:#DBDBDE;--principale:#0B5D4A;--principalebord:#0B5D4A;--surprincipale:#FFFFFF;--accent:#B68904;--pastille:#F2B705;--surpastille:#0A5846;--fondaccent:#FCF1CD;--fonddonnee:#E7EFED;--titre:#0B5D4A;--pcorps:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;--ptitre:Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=clair]){ --fond:#0B1F1E;--surface:#1C2F2E;--texte:#F4F4F6;--doux:#A2A9AA;--trait:#8B9495;--bord:#4C5B5A;--zone:#152928;--zonebord:#304141;--principale:#307565;--principalebord:#307565;--surprincipale:#FFFFFF;--accent:#F2B705;--pastille:#F2B705;--surpastille:#0A5846;--fondaccent:#585523;--fonddonnee:#31434F;--titre:#F4F4F6;color-scheme:dark}}
+:root[data-theme=sombre]{ --fond:#0B1F1E;--surface:#1C2F2E;--texte:#F4F4F6;--doux:#A2A9AA;--trait:#8B9495;--bord:#4C5B5A;--zone:#152928;--zonebord:#304141;--principale:#307565;--principalebord:#307565;--surprincipale:#FFFFFF;--accent:#F2B705;--pastille:#F2B705;--surpastille:#0A5846;--fondaccent:#585523;--fonddonnee:#31434F;--titre:#F4F4F6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 var(--pcorps)}
+main{max-width:1500px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 40px}
+header{display:flex;gap:20px;justify-content:space-between;align-items:flex-start}
+header img{height:52px;max-width:180px;object-fit:contain}
+h1{font:800 clamp(1.45rem,1.1rem + 1.6vw,2.2rem)/1.15 var(--ptitre);color:var(--titre);margin:0;text-wrap:balance}
+header p{margin:.4em 0 0;color:var(--doux);max-width:70ch}
+.outils{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+button{font:600 .875rem/1 var(--pcorps);color:var(--texte);background:var(--surface);border:1px solid var(--bord);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--trait)}
+button:disabled{opacity:.45;cursor:default}
+button.fort{background:var(--principale);color:var(--surprincipale);border-color:var(--principalebord)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cadre{overflow:auto;border:1px solid var(--zonebord);border-radius:14px;cursor:grab;max-height:82vh}
+.cadre.tire{cursor:grabbing;user-select:none}
+#dessin{display:block;margin:0 auto}
+.el{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.el:focus-visible .forme{stroke:var(--accent);stroke-width:4}
+.el:hover .forme{stroke:var(--accent)}
+.el,.li{transition:opacity .2s}
+.choisi .el:not(.actif),.choisi .li:not(.actif){opacity:.16}
+.choisi .li.actif .trace{stroke-width:2.8;stroke:var(--accent)}
+.panneau{margin-top:12px;border:1px solid var(--zonebord);border-radius:14px;background:var(--zone);padding:16px 20px;min-height:64px}
+.panneau h2{font:700 1.1rem/1.3 var(--ptitre);margin:0 0 .3em}
+.panneau p{margin:.3em 0;max-width:75ch;white-space:pre-line}
+.panneau small{color:var(--doux);font-size:.875rem}
+.panneau a{color:var(--titre)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.legende{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;margin:16px 0 0;font-size:.875rem}
+.legende li{display:flex;align-items:center;gap:8px}
+.puce{width:20px;height:14px;border-radius:4px;border:1.5px solid var(--bord);background:var(--surface)}
+.puce.principal{background:var(--principale);border-color:var(--principalebord)}
+.puce.accent{background:var(--fondaccent);border-color:var(--accent)}
+.puce.donnee{background:var(--fonddonnee);border-color:var(--trait)}
+.puce.externe{background:none;border:1.5px dashed var(--trait)}
+.puce.pointille{height:0;border:0;border-top:2px dashed var(--trait);border-radius:0;background:none}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+h3{font-size:1rem;margin:1em 0 .3em}
+footer{margin-top:16px;color:var(--doux);font-size:.875rem}
+footer p{margin:.15em 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.outils,.panneau,details{display:none}.cadre{border:0;overflow:visible;max-height:none}#dessin{width:100%!important;height:auto!important}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Signing in with an SMS code</h1><p>Fictional example: the order of the messages.</p></div></header>
+<div class="outils" id="outils" hidden>
+<button type="button" id="visite" class="fort">Guided tour</button>
+<button type="button" id="moins" aria-label="Zoom out">−</button>
+<button type="button" id="plus" aria-label="Zoom in">+</button>
+<button type="button" id="ajuster">Fit</button>
+<button type="button" id="theme">Light / dark</button>
+<button type="button" id="png">Download PNG</button>
+<button type="button" id="svg">Download SVG</button>
+</div>
+<div class="cadre" id="cadre" tabindex="0" role="region" aria-label="Diagram, scrollable area"><svg xmlns="http://www.w3.org/2000/svg" id="dessin" viewBox="0 0 856 514" width="856" height="514" data-complet="0 -80 856 634" font-family="var(--pcorps)" role="group" aria-label="Signing in with an SMS code"><rect x="0" y="-80" width="856" height="634" fill="var(--fond)"/><g aria-hidden="true"><text x="24" y="-42" font-size="24" fill="var(--titre)" font-weight="800" text-anchor="start" font-family="var(--ptitre)">Signing in with an SMS code</text><text x="24" y="-16" font-size="14" fill="var(--doux)" text-anchor="start">Fictional example: the order of the messages.</text><rect x="24" y="523" width="18" height="14" rx="4" fill="var(--fond)" stroke="var(--trait)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="49" y="534.5" font-size="12.5" fill="var(--texte)" text-anchor="start">External</text></g><g transform="translate(24 24)"><path d="M86 60V466" stroke="var(--bord)" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M298 60V466" stroke="var(--bord)" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M510 60V466" stroke="var(--bord)" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M722 60V466" stroke="var(--bord)" stroke-width="1.5" stroke-dasharray="3 5"/><g class="li" data-id="m1" data-de="u" data-vers="a"><path class="trace" d="M86 108L298 108" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M298 108L289 103.4L289 112.6Z" fill="var(--trait)"/><rect x="138.4" y="85" width="107.2" height="20" rx="5" fill="var(--fond)"/><text x="192" y="99" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">Enters a number</text></g><g class="li" data-id="m2" data-de="a" data-vers="s"><path class="trace" d="M298 152L510 152" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M510 152L501 147.4L501 156.6Z" fill="var(--trait)"/><rect x="352.5" y="129" width="103" height="20" rx="5" fill="var(--fond)"/><text x="404" y="143" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">Asks for a code</text></g><g class="li" data-id="m3" data-de="s" data-vers="s"><path class="trace" d="M510 196L535 196Q544 196 544 205L544 209Q544 218 535 218L510 218" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M510 218L519 222.6L519 213.4Z" fill="var(--trait)"/><text x="554" y="211" font-size="12.5" fill="var(--texte)" font-weight="500" text-anchor="start">Creates a 5-minute code</text></g><g class="li" data-id="m4" data-de="s" data-vers="o"><path class="trace" d="M510 262L722 262" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M722 262L713 257.4L713 266.6Z" fill="var(--trait)"/><rect x="565.1" y="239" width="101.8" height="20" rx="5" fill="var(--fond)"/><text x="616" y="253" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">Sends the code</text></g><g class="li" data-id="m5" data-de="o" data-vers="u"><path class="trace" d="M722 306L86 306" fill="none" stroke="var(--trait)" stroke-width="1.7" stroke-dasharray="6 5"/><path d="M86 306L95 310.6L95 301.4Z" fill="var(--trait)"/><rect x="342.1" y="283" width="123.9" height="20" rx="5" fill="var(--fond)"/><text x="404" y="297" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">SMS with the code</text></g><g class="li" data-id="m6" data-de="u" data-vers="a"><path class="trace" d="M86 350L298 350" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M298 350L289 345.4L289 354.6Z" fill="var(--trait)"/><rect x="140.5" y="327" width="103" height="20" rx="5" fill="var(--fond)"/><text x="192" y="341" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">Enters the code</text></g><g class="li" data-id="m7" data-de="a" data-vers="s"><path class="trace" d="M298 394L510 394" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M510 394L501 389.4L501 398.6Z" fill="var(--trait)"/><rect x="349.7" y="371" width="108.7" height="20" rx="5" fill="var(--fond)"/><text x="404" y="385" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">Checks the code</text></g><g class="li" data-id="m8" data-de="s" data-vers="a"><path class="trace" d="M510 438L298 438" fill="none" stroke="var(--trait)" stroke-width="1.7" stroke-dasharray="6 5"/><path d="M298 438L307 442.6L307 433.4Z" fill="var(--trait)"/><rect x="353.1" y="415" width="101.8" height="20" rx="5" fill="var(--fond)"/><text x="404" y="429" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">Access granted</text></g><g class="el" data-id="u" tabindex="0" role="button" aria-label="User"><rect class="forme" x="0" y="0" width="172" height="60" rx="10" fill="var(--fond)" stroke="var(--trait)" stroke-width="1.5" stroke-dasharray="6 4"/><path transform="translate(14 19)" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="50" y="35" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">User</text></g><g class="el" data-id="a" tabindex="0" role="button" aria-label="App"><rect class="forme" x="212" y="0" width="172" height="60" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><path transform="translate(226 19)" d="M7 2.5h10v19H7zM11 18.5h2" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="262" y="35" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">App</text></g><g class="el" data-id="s" tabindex="0" role="button" aria-label="Sign-in service"><rect class="forme" x="424" y="0" width="172" height="60" rx="10" fill="var(--principale)" stroke="var(--principalebord)" stroke-width="1.4"/><path transform="translate(438 10)" d="M8 15.5a4.5 4.5 0 1 1 3.7-7L21 8.500v4h-3v3h-3.500v-3h-2.600A4.500 4.500 0 0 1 8 15.500M7.500 11h.01" fill="none" stroke="var(--surprincipale)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="474" y="26" font-size="14.5" fill="var(--surprincipale)" font-weight="650" text-anchor="start">Sign-in</text><text x="474" y="44" font-size="14.5" fill="var(--surprincipale)" font-weight="650" text-anchor="start">service</text></g><g class="el" data-id="o" tabindex="0" role="button" aria-label="SMS operator"><rect class="forme" x="636" y="0" width="172" height="60" rx="10" fill="var(--fond)" stroke="var(--trait)" stroke-width="1.5" stroke-dasharray="6 4"/><path transform="translate(650 19)" d="M4 4h16v12H10l-5 4.5V16H4zM8 8.5h8M8 12h5" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="686" y="35" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">SMS operator</text></g></g></svg></div>
+<div class="panneau" id="panneau" aria-live="polite" hidden></div>
+<ul class="legende"><li><span class="puce externe"></span>External</li></ul>
+<details><summary>Text version of the diagram</summary><h3>Elements</h3><ul><li><b>User</b></li><li><b>App</b></li><li><b>Sign-in service</b></li><li><b>SMS operator</b></li></ul><h3>Links</h3><ul><li>User → App : Enters a number</li><li>App → Sign-in service : Asks for a code</li><li>Sign-in service → Sign-in service : Creates a 5-minute code</li><li>Sign-in service → SMS operator : Sends the code</li><li>SMS operator → User : SMS with the code</li><li>User → App : Enters the code</li><li>App → Sign-in service : Checks the code</li><li>Sign-in service → App : Access granted</li></ul></details>
+<footer></footer>
+</main>
+<script type="application/json" id="donnees">{"elements": {"u": {"titre": "User"}, "a": {"titre": "App"}, "s": {"titre": "Sign-in service"}, "o": {"titre": "SMS operator"}}, "parcours": [{"titre": "Ask for the code", "montrer": ["m1", "m2", "m3"]}, {"titre": "Get the code", "montrer": ["m4", "m5"]}, {"titre": "Sign in", "montrer": ["m6", "m7", "m8"]}], "L": {"standard": "Element", "principal": "Key element", "accent": "Watch point", "donnee": "Data", "externe": "External", "theme": "Light / dark", "moins": "Zoom out", "plus": "Zoom in", "ajuster": "Fit", "svg": "Download SVG", "png": "Download PNG", "visite": "Guided tour", "prec": "Previous", "suiv": "Next", "fermer": "Close", "texte": "Text version of the diagram", "elements": "Elements", "liens": "Links", "aide": "Click an element to see its links.", "source": "Source: ", "recoit": "Receives from", "envoie": "Goes to", "etape": "Step", "pointille": "Secondary link", "zone": "Diagram, scrollable area"}, "fichier": "signing-in-with-an-sms-code"}</script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},D=JSON.parse($('donnees').textContent),L=D.L,
+ svg=$('dessin'),cadre=$('cadre'),pan=$('panneau'),racine=document.documentElement,
+ els=[].slice.call(svg.querySelectorAll('.el')),lis=[].slice.call(svg.querySelectorAll('.li')),
+ W=+svg.getAttribute('width'),H=+svg.getAttribute('height'),z=1,etape=-1,choix=null;
+$('outils').hidden=false;pan.hidden=false;
+function noeud(t,s,c){var e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e}
+function zoom(v){z=Math.max(.25,Math.min(3,v));svg.style.width=W*z+'px';svg.style.height=H*z+'px'}
+function ajuster(){zoom(Math.max(.62,Math.min(1.35,(cadre.clientWidth-2)/W)))}
+function allumer(ids,li){svg.classList.toggle('choisi',!!ids);
+ els.forEach(function(e){e.classList.toggle('actif',!!ids&&ids.indexOf(e.dataset.id)>=0)});
+ lis.forEach(function(e){e.classList.toggle('actif',!!li&&li(e))})}
+function accueil(){choix=null;etape=-1;allumer(null);pan.textContent='';pan.appendChild(noeud('small',L.aide))}
+function noms(ids){return ids.filter(function(x,i){return ids.indexOf(x)===i}).map(function(i){return D.elements[i].titre}).join(', ')}
+function choisir(id){
+ if(choix===id)return accueil();
+ choix=id;etape=-1;var e=D.elements[id],de=[],vers=[];
+ lis.forEach(function(l){if(l.dataset.vers===id)de.push(l.dataset.de);if(l.dataset.de===id)vers.push(l.dataset.vers)});
+ allumer([id].concat(de,vers),function(l){return l.dataset.de===id||l.dataset.vers===id});
+ pan.textContent='';pan.appendChild(noeud('h2',(e.date?e.date+' · ':'')+e.titre));
+ if(e.detail||e.texte)pan.appendChild(noeud('p',e.detail||e.texte));
+ if(de.length)pan.appendChild(noeud('p',L.recoit+' : '+noms(de)));
+ if(vers.length)pan.appendChild(noeud('p',L.envoie+' : '+noms(vers)));
+ if(e.lien){var a=noeud('a',e.lien);a.href=e.lien;a.target='_blank';a.rel='noopener noreferrer';pan.appendChild(a)}}
+function visiter(i){
+ var p=D.parcours[i];if(!p)return accueil();
+ choix=null;etape=i;var m=p.montrer,ids=m.slice(),precis=lis.some(function(l){return m.indexOf(l.dataset.id)>=0});
+ lis.forEach(function(l){if(m.indexOf(l.dataset.id)>=0)ids.push(l.dataset.de,l.dataset.vers)});
+ allumer(ids,function(l){return precis?m.indexOf(l.dataset.id)>=0:m.indexOf(l.dataset.de)>=0&&m.indexOf(l.dataset.vers)>=0});
+ pan.textContent='';pan.appendChild(noeud('small',L.etape+' '+(i+1)+' / '+D.parcours.length));
+ pan.appendChild(noeud('h2',p.titre));if(p.texte)pan.appendChild(noeud('p',p.texte));
+ var n=noeud('div',null,'nav'),b=[[L.prec,i-1,i===0],[L.suiv,i+1,i===D.parcours.length-1],[L.fermer,-1,false]].map(function(x){
+  var k=noeud('button',x[0]);k.type='button';k.disabled=x[2];k.onclick=function(){visiter(x[1]);var f=pan.querySelector('.nav button:nth-child(2)');(f&&!f.disabled?f:pan.querySelector('.nav button:last-child')||$('visite')).focus()};n.appendChild(k);return k});
+ pan.appendChild(n);
+ var c=svg.querySelector(precis?'.li.actif':'.el.actif');
+ if(c){var r=c.getBoundingClientRect(),q=cadre.getBoundingClientRect();
+  if(r.left<q.left||r.right>q.right)cadre.scrollLeft+=r.left+r.width/2-q.left-q.width/2;
+  if(r.top<q.top||r.bottom>q.bottom)cadre.scrollTop+=r.top+r.height/2-q.top-q.height/2}}
+var bouge=false;
+els.forEach(function(e){
+ e.addEventListener('click',function(v){v.stopPropagation();if(!bouge)choisir(e.dataset.id)});
+ e.addEventListener('keydown',function(v){if(v.key==='Enter'||v.key===' '){v.preventDefault();choisir(e.dataset.id)}})});
+svg.addEventListener('click',function(){if(!bouge&&etape<0)accueil()});
+document.addEventListener('keydown',function(v){
+ if(v.key==='Escape')accueil();
+ if(etape>=0&&document.activeElement!==cadre){if(v.key==='ArrowRight'&&etape<D.parcours.length-1)visiter(etape+1);if(v.key==='ArrowLeft'&&etape>0)visiter(etape-1)}});
+var t0=null;
+cadre.addEventListener('pointerdown',function(v){bouge=false;if(v.pointerType==='mouse'&&v.button===0)t0=[v.clientX,v.clientY,cadre.scrollLeft,cadre.scrollTop]});
+window.addEventListener('pointermove',function(v){if(!t0)return;var x=v.clientX-t0[0],y=v.clientY-t0[1];
+ if(Math.abs(x)+Math.abs(y)>5){bouge=true;cadre.classList.add('tire');cadre.scrollLeft=t0[2]-x;cadre.scrollTop=t0[3]-y}});
+window.addEventListener('pointerup',function(){t0=null;cadre.classList.remove('tire')});
+cadre.addEventListener('wheel',function(v){if(v.ctrlKey||v.metaKey){v.preventDefault();zoom(z*(v.deltaY<0?1.1:.9))}},{passive:false});
+$('plus').onclick=function(){zoom(z*1.2)};$('moins').onclick=function(){zoom(z/1.2)};$('ajuster').onclick=ajuster;
+if($('visite'))$('visite').onclick=function(){visiter(0)};
+$('theme').onclick=function(){var s=racine.dataset.theme?racine.dataset.theme==='sombre':matchMedia('(prefers-color-scheme:dark)').matches;racine.dataset.theme=s?'clair':'sombre'};
+function exporter(){var c=svg.cloneNode(true),v=svg.dataset.complet,p=v.split(' '),st=getComputedStyle(racine);
+ c.setAttribute('viewBox',v);c.setAttribute('width',p[2]);c.setAttribute('height',p[3]);c.removeAttribute('style');c.removeAttribute('class');
+ [].forEach.call(c.querySelectorAll('.actif'),function(e){e.classList.remove('actif')});
+ return{s:new XMLSerializer().serializeToString(c).replace(/var\(--(\w+)\)/g,function(m,k){return st.getPropertyValue('--'+k).trim().replace(/"/g,"'")}),w:+p[2],h:+p[3]}}
+function sauver(b,x){var a=noeud('a');a.href=URL.createObjectURL(b);a.download=D.fichier+x;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+$('svg').onclick=function(){sauver(new Blob([exporter().s],{type:'image/svg+xml'}),'.svg')};
+$('png').onclick=function(){var e=exporter(),i=new Image(),k=Math.min(2,8000/Math.max(e.w,e.h));
+ i.onload=function(){var c=document.createElement('canvas');c.width=e.w*k;c.height=e.h*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(function(b){sauver(b,'.png')})};
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(e.s)};
+accueil();ajuster();window.addEventListener('resize',ajuster);
+})();
+</script>
+</body>
+</html>

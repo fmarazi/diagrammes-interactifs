@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Équipe d&#x27;un festival de quartier</title>
+<style>
+:root{ --fond:#FFFFFF;--surface:#FFFFFF;--texte:#1D2130;--doux:#676972;--trait:#83858D;--bord:#C0C1C5;--zone:#F5F5F6;--zonebord:#DBDBDE;--principale:#22252B;--principalebord:#22252B;--surprincipale:#FFFFFF;--accent:#2F6FED;--pastille:#2F6FED;--surpastille:#FFFFFF;--fondaccent:#D5E2FB;--fonddonnee:#E9E9EA;--titre:#22252B;--pcorps:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;--ptitre:Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=clair]){ --fond:#101218;--surface:#212328;--texte:#F4F4F6;--doux:#A4A5A8;--trait:#8D8E92;--bord:#505156;--zone:#1A1C22;--zonebord:#34363C;--principale:#64666B;--principalebord:#64666B;--surprincipale:#FFFFFF;--accent:#2F6FED;--pastille:#2F6FED;--surpastille:#FFFFFF;--fondaccent:#25385F;--fonddonnee:#353A4B;--titre:#F4F4F6;color-scheme:dark}}
+:root[data-theme=sombre]{ --fond:#101218;--surface:#212328;--texte:#F4F4F6;--doux:#A4A5A8;--trait:#8D8E92;--bord:#505156;--zone:#1A1C22;--zonebord:#34363C;--principale:#64666B;--principalebord:#64666B;--surprincipale:#FFFFFF;--accent:#2F6FED;--pastille:#2F6FED;--surpastille:#FFFFFF;--fondaccent:#25385F;--fonddonnee:#353A4B;--titre:#F4F4F6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 var(--pcorps)}
+main{max-width:1500px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 40px}
+header{display:flex;gap:20px;justify-content:space-between;align-items:flex-start}
+header img{height:52px;max-width:180px;object-fit:contain}
+h1{font:800 clamp(1.45rem,1.1rem + 1.6vw,2.2rem)/1.15 var(--ptitre);color:var(--titre);margin:0;text-wrap:balance}
+header p{margin:.4em 0 0;color:var(--doux);max-width:70ch}
+.outils{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+button{font:600 .875rem/1 var(--pcorps);color:var(--texte);background:var(--surface);border:1px solid var(--bord);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--trait)}
+button:disabled{opacity:.45;cursor:default}
+button.fort{background:var(--principale);color:var(--surprincipale);border-color:var(--principalebord)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cadre{overflow:auto;border:1px solid var(--zonebord);border-radius:14px;cursor:grab;max-height:82vh}
+.cadre.tire{cursor:grabbing;user-select:none}
+#dessin{display:block;margin:0 auto}
+.el{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.el:focus-visible .forme{stroke:var(--accent);stroke-width:4}
+.el:hover .forme{stroke:var(--accent)}
+.el,.li{transition:opacity .2s}
+.choisi .el:not(.actif),.choisi .li:not(.actif){opacity:.16}
+.choisi .li.actif .trace{stroke-width:2.8;stroke:var(--accent)}
+.panneau{margin-top:12px;border:1px solid var(--zonebord);border-radius:14px;background:var(--zone);padding:16px 20px;min-height:64px}
+.panneau h2{font:700 1.1rem/1.3 var(--ptitre);margin:0 0 .3em}
+.panneau p{margin:.3em 0;max-width:75ch;white-space:pre-line}
+.panneau small{color:var(--doux);font-size:.875rem}
+.panneau a{color:var(--titre)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.legende{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;margin:16px 0 0;font-size:.875rem}
+.legende li{display:flex;align-items:center;gap:8px}
+.puce{width:20px;height:14px;border-radius:4px;border:1.5px solid var(--bord);background:var(--surface)}
+.puce.principal{background:var(--principale);border-color:var(--principalebord)}
+.puce.accent{background:var(--fondaccent);border-color:var(--accent)}
+.puce.donnee{background:var(--fonddonnee);border-color:var(--trait)}
+.puce.externe{background:none;border:1.5px dashed var(--trait)}
+.puce.pointille{height:0;border:0;border-top:2px dashed var(--trait);border-radius:0;background:none}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+h3{font-size:1rem;margin:1em 0 .3em}
+footer{margin-top:16px;color:var(--doux);font-size:.875rem}
+footer p{margin:.15em 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.outils,.panneau,details{display:none}.cadre{border:0;overflow:visible;max-height:none}#dessin{width:100%!important;height:auto!important}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Équipe d&#x27;un festival de quartier</h1><p>Exemple fictif</p></div></header>
+<div class="outils" id="outils" hidden>
+
+<button type="button" id="moins" aria-label="Réduire">−</button>
+<button type="button" id="plus" aria-label="Agrandir">+</button>
+<button type="button" id="ajuster">Ajuster</button>
+<button type="button" id="theme">Clair / sombre</button>
+<button type="button" id="png">Télécharger en PNG</button>
+<button type="button" id="svg">Télécharger en SVG</button>
+</div>
+<div class="cadre" id="cadre" tabindex="0" role="region" aria-label="Diagramme, zone défilante"><svg xmlns="http://www.w3.org/2000/svg" id="dessin" viewBox="0 0 1262 343" width="1262" height="343" data-complet="0 -80 1262 423" font-family="var(--pcorps)" role="group" aria-label="Équipe d&#x27;un festival de quartier"><rect x="0" y="-80" width="1262" height="423" fill="var(--fond)"/><g aria-hidden="true"><text x="24" y="-42" font-size="24" fill="var(--titre)" font-weight="800" text-anchor="start" font-family="var(--ptitre)">Équipe d&#x27;un festival de quartier</text><text x="24" y="-16" font-size="14" fill="var(--doux)" text-anchor="start">Exemple fictif</text></g><g transform="translate(24 24)"><g class="li" data-id="l1" data-de="dir" data-vers="prog"><path class="trace" d="M658 61L658 76Q658 85 649 85L204 85Q195 85 195 94L195 117" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="li" data-id="l2" data-de="dir" data-vers="log"><path class="trace" d="M658 61L658 76Q658 85 667 85L701 85Q710 85 710 94L710 117" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="li" data-id="l3" data-de="dir" data-vers="com"><path class="trace" d="M658 61L658 76Q658 85 667 85L1113 85Q1122 85 1122 94L1122 117" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="li" data-id="l4" data-de="prog" data-vers="mus"><path class="trace" d="M195 178L195 193Q195 202 186 202L101 202Q92 202 92 211L92 234" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="li" data-id="l5" data-de="prog" data-vers="conte"><path class="trace" d="M195 178L195 193Q195 202 204 202L289 202Q298 202 298 211L298 234" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="li" data-id="l6" data-de="log" data-vers="son"><path class="trace" d="M710 178L710 193Q710 202 701 202L513 202Q504 202 504 211L504 234" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="li" data-id="l7" data-de="log" data-vers="accueil"><path class="trace" d="M710 178L710 234" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="li" data-id="l8" data-de="log" data-vers="secu"><path class="trace" d="M710 178L710 193Q710 202 719 202L907 202Q916 202 916 211L916 234" fill="none" stroke="var(--trait)" stroke-width="1.7"/></g><g class="el" data-id="dir" tabindex="0" role="button" aria-label="Coordination. Aïcha"><rect class="forme" x="566" y="0" width="184" height="61" rx="10" fill="var(--principale)" stroke="var(--principalebord)" stroke-width="1.4"/><text x="658" y="26" font-size="14.5" fill="var(--surprincipale)" font-weight="650" text-anchor="middle">Coordination</text><text x="658" y="45" font-size="12.5" fill="var(--surprincipale)" text-anchor="middle">Aïcha</text></g><g class="el" data-id="prog" tabindex="0" role="button" aria-label="Programmation. Marc"><rect class="forme" x="103" y="117" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="195" y="143" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Programmation</text><text x="195" y="162" font-size="12.5" fill="var(--doux)" text-anchor="middle">Marc</text></g><g class="el" data-id="log" tabindex="0" role="button" aria-label="Logistique. Fatou"><rect class="forme" x="618" y="117" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="710" y="143" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Logistique</text><text x="710" y="162" font-size="12.5" fill="var(--doux)" text-anchor="middle">Fatou</text></g><g class="el" data-id="com" tabindex="0" role="button" aria-label="Communication. Idriss"><rect class="forme" x="1030" y="117" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="1122" y="143" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Communication</text><text x="1122" y="162" font-size="12.5" fill="var(--doux)" text-anchor="middle">Idriss</text></g><g class="el" data-id="mus" tabindex="0" role="button" aria-label="Scène musicale. ?"><rect class="forme" x="0" y="234" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="92" y="260" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Scène musicale</text><text x="92" y="279" font-size="12.5" fill="var(--doux)" text-anchor="middle">?</text></g><g class="el" data-id="conte" tabindex="0" role="button" aria-label="Contes et ateliers. Zahra"><rect class="forme" x="206" y="234" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="298" y="260" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Contes et ateliers</text><text x="298" y="279" font-size="12.5" fill="var(--doux)" text-anchor="middle">Zahra</text></g><g class="el" data-id="son" tabindex="0" role="button" aria-label="Son et lumière. Paul"><rect class="forme" x="412" y="234" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="504" y="260" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Son et lumière</text><text x="504" y="279" font-size="12.5" fill="var(--doux)" text-anchor="middle">Paul</text></g><g class="el" data-id="accueil" tabindex="0" role="button" aria-label="Accueil du public. Awa"><rect class="forme" x="618" y="234" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="710" y="260" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Accueil du public</text><text x="710" y="279" font-size="12.5" fill="var(--doux)" text-anchor="middle">Awa</text></g><g class="el" data-id="secu" tabindex="0" role="button" aria-label="Sécurité. Brahim"><rect class="forme" x="824" y="234" width="184" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><text x="916" y="260" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="middle">Sécurité</text><text x="916" y="279" font-size="12.5" fill="var(--doux)" text-anchor="middle">Brahim</text></g></g></svg></div>
+<div class="panneau" id="panneau" aria-live="polite" hidden></div>
+
+<details><summary>Version texte du diagramme</summary><h3>Éléments</h3><ul><li><b>Coordination</b> — Aïcha</li><li><b>Programmation</b> — Marc</li><li><b>Logistique</b> — Fatou</li><li><b>Communication</b> — Idriss</li><li><b>Scène musicale</b> — ?</li><li><b>Contes et ateliers</b> — Zahra</li><li><b>Son et lumière</b> — Paul</li><li><b>Accueil du public</b> — Awa</li><li><b>Sécurité</b> — Brahim</li></ul><h3>Liens</h3><ul><li>Coordination → Programmation</li><li>Coordination → Logistique</li><li>Coordination → Communication</li><li>Programmation → Scène musicale</li><li>Programmation → Contes et ateliers</li><li>Logistique → Son et lumière</li><li>Logistique → Accueil du public</li><li>Logistique → Sécurité</li></ul></details>
+<footer></footer>
+</main>
+<script type="application/json" id="donnees">{"elements": {"dir": {"titre": "Coordination", "texte": "Aïcha"}, "prog": {"titre": "Programmation", "texte": "Marc"}, "log": {"titre": "Logistique", "texte": "Fatou"}, "com": {"titre": "Communication", "texte": "Idriss"}, "mus": {"titre": "Scène musicale", "texte": "?"}, "conte": {"titre": "Contes et ateliers", "texte": "Zahra"}, "son": {"titre": "Son et lumière", "texte": "Paul"}, "accueil": {"titre": "Accueil du public", "texte": "Awa"}, "secu": {"titre": "Sécurité", "texte": "Brahim"}}, "parcours": [], "L": {"standard": "Élément", "principal": "Élément clé", "accent": "Point d'attention", "donnee": "Données", "externe": "Externe", "theme": "Clair / sombre", "moins": "Réduire", "plus": "Agrandir", "ajuster": "Ajuster", "svg": "Télécharger en SVG", "png": "Télécharger en PNG", "visite": "Visite guidée", "prec": "Précédent", "suiv": "Suivant", "fermer": "Fermer", "texte": "Version texte du diagramme", "elements": "Éléments", "liens": "Liens", "aide": "Cliquez sur un élément pour voir ses liens.", "source": "Source : ", "recoit": "Reçoit de", "envoie": "Va vers", "etape": "Étape", "pointille": "Lien secondaire", "zone": "Diagramme, zone défilante"}, "fichier": "equipe-d-un-festival-de-quartier"}</script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},D=JSON.parse($('donnees').textContent),L=D.L,
+ svg=$('dessin'),cadre=$('cadre'),pan=$('panneau'),racine=document.documentElement,
+ els=[].slice.call(svg.querySelectorAll('.el')),lis=[].slice.call(svg.querySelectorAll('.li')),
+ W=+svg.getAttribute('width'),H=+svg.getAttribute('height'),z=1,etape=-1,choix=null;
+$('outils').hidden=false;pan.hidden=false;
+function noeud(t,s,c){var e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e}
+function zoom(v){z=Math.max(.25,Math.min(3,v));svg.style.width=W*z+'px';svg.style.height=H*z+'px'}
+function ajuster(){zoom(Math.max(.62,Math.min(1.35,(cadre.clientWidth-2)/W)))}
+function allumer(ids,li){svg.classList.toggle('choisi',!!ids);
+ els.forEach(function(e){e.classList.toggle('actif',!!ids&&ids.indexOf(e.dataset.id)>=0)});
+ lis.forEach(function(e){e.classList.toggle('actif',!!li&&li(e))})}
+function accueil(){choix=null;etape=-1;allumer(null);pan.textContent='';pan.appendChild(noeud('small',L.aide))}
+function noms(ids){return ids.filter(function(x,i){return ids.indexOf(x)===i}).map(function(i){return D.elements[i].titre}).join(', ')}
+function choisir(id){
+ if(choix===id)return accueil();
+ choix=id;etape=-1;var e=D.elements[id],de=[],vers=[];
+ lis.forEach(function(l){if(l.dataset.vers===id)de.push(l.dataset.de);if(l.dataset.de===id)vers.push(l.dataset.vers)});
+ allumer([id].concat(de,vers),function(l){return l.dataset.de===id||l.dataset.vers===id});
+ pan.textContent='';pan.appendChild(noeud('h2',(e.date?e.date+' · ':'')+e.titre));
+ if(e.detail||e.texte)pan.appendChild(noeud('p',e.detail||e.texte));
+ if(de.length)pan.appendChild(noeud('p',L.recoit+' : '+noms(de)));
+ if(vers.length)pan.appendChild(noeud('p',L.envoie+' : '+noms(vers)));
+ if(e.lien){var a=noeud('a',e.lien);a.href=e.lien;a.target='_blank';a.rel='noopener noreferrer';pan.appendChild(a)}}
+function visiter(i){
+ var p=D.parcours[i];if(!p)return accueil();
+ choix=null;etape=i;var m=p.montrer,ids=m.slice(),precis=lis.some(function(l){return m.indexOf(l.dataset.id)>=0});
+ lis.forEach(function(l){if(m.indexOf(l.dataset.id)>=0)ids.push(l.dataset.de,l.dataset.vers)});
+ allumer(ids,function(l){return precis?m.indexOf(l.dataset.id)>=0:m.indexOf(l.dataset.de)>=0&&m.indexOf(l.dataset.vers)>=0});
+ pan.textContent='';pan.appendChild(noeud('small',L.etape+' '+(i+1)+' / '+D.parcours.length));
+ pan.appendChild(noeud('h2',p.titre));if(p.texte)pan.appendChild(noeud('p',p.texte));
+ var n=noeud('div',null,'nav'),b=[[L.prec,i-1,i===0],[L.suiv,i+1,i===D.parcours.length-1],[L.fermer,-1,false]].map(function(x){
+  var k=noeud('button',x[0]);k.type='button';k.disabled=x[2];k.onclick=function(){visiter(x[1]);var f=pan.querySelector('.nav button:nth-child(2)');(f&&!f.disabled?f:pan.querySelector('.nav button:last-child')||$('visite')).focus()};n.appendChild(k);return k});
+ pan.appendChild(n);
+ var c=svg.querySelector(precis?'.li.actif':'.el.actif');
+ if(c){var r=c.getBoundingClientRect(),q=cadre.getBoundingClientRect();
+  if(r.left<q.left||r.right>q.right)cadre.scrollLeft+=r.left+r.width/2-q.left-q.width/2;
+  if(r.top<q.top||r.bottom>q.bottom)cadre.scrollTop+=r.top+r.height/2-q.top-q.height/2}}
+var bouge=false;
+els.forEach(function(e){
+ e.addEventListener('click',function(v){v.stopPropagation();if(!bouge)choisir(e.dataset.id)});
+ e.addEventListener('keydown',function(v){if(v.key==='Enter'||v.key===' '){v.preventDefault();choisir(e.dataset.id)}})});
+svg.addEventListener('click',function(){if(!bouge&&etape<0)accueil()});
+document.addEventListener('keydown',function(v){
+ if(v.key==='Escape')accueil();
+ if(etape>=0&&document.activeElement!==cadre){if(v.key==='ArrowRight'&&etape<D.parcours.length-1)visiter(etape+1);if(v.key==='ArrowLeft'&&etape>0)visiter(etape-1)}});
+var t0=null;
+cadre.addEventListener('pointerdown',function(v){bouge=false;if(v.pointerType==='mouse'&&v.button===0)t0=[v.clientX,v.clientY,cadre.scrollLeft,cadre.scrollTop]});
+window.addEventListener('pointermove',function(v){if(!t0)return;var x=v.clientX-t0[0],y=v.clientY-t0[1];
+ if(Math.abs(x)+Math.abs(y)>5){bouge=true;cadre.classList.add('tire');cadre.scrollLeft=t0[2]-x;cadre.scrollTop=t0[3]-y}});
+window.addEventListener('pointerup',function(){t0=null;cadre.classList.remove('tire')});
+cadre.addEventListener('wheel',function(v){if(v.ctrlKey||v.metaKey){v.preventDefault();zoom(z*(v.deltaY<0?1.1:.9))}},{passive:false});
+$('plus').onclick=function(){zoom(z*1.2)};$('moins').onclick=function(){zoom(z/1.2)};$('ajuster').onclick=ajuster;
+if($('visite'))$('visite').onclick=function(){visiter(0)};
+$('theme').onclick=function(){var s=racine.dataset.theme?racine.dataset.theme==='sombre':matchMedia('(prefers-color-scheme:dark)').matches;racine.dataset.theme=s?'clair':'sombre'};
+function exporter(){var c=svg.cloneNode(true),v=svg.dataset.complet,p=v.split(' '),st=getComputedStyle(racine);
+ c.setAttribute('viewBox',v);c.setAttribute('width',p[2]);c.setAttribute('height',p[3]);c.removeAttribute('style');c.removeAttribute('class');
+ [].forEach.call(c.querySelectorAll('.actif'),function(e){e.classList.remove('actif')});
+ return{s:new XMLSerializer().serializeToString(c).replace(/var\(--(\w+)\)/g,function(m,k){return st.getPropertyValue('--'+k).trim().replace(/"/g,"'")}),w:+p[2],h:+p[3]}}
+function sauver(b,x){var a=noeud('a');a.href=URL.createObjectURL(b);a.download=D.fichier+x;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+$('svg').onclick=function(){sauver(new Blob([exporter().s],{type:'image/svg+xml'}),'.svg')};
+$('png').onclick=function(){var e=exporter(),i=new Image(),k=Math.min(2,8000/Math.max(e.w,e.h));
+ i.onload=function(){var c=document.createElement('canvas');c.width=e.w*k;c.height=e.h*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(function(b){sauver(b,'.png')})};
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(e.s)};
+accueil();ajuster();window.addEventListener('resize',ajuster);
+})();
+</script>
+</body>
+</html>

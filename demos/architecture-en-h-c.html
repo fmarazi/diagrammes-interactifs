@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI assistant for a city library</title>
+<style>
+:root{ --fond:#FFFFFF;--surface:#FFFFFF;--texte:#1D2130;--doux:#676972;--trait:#83858D;--bord:#C0C1C5;--zone:#F5F5F6;--zonebord:#DBDBDE;--principale:#7A1F3D;--principalebord:#7A1F3D;--surprincipale:#FFFFFF;--accent:#1F9E9A;--pastille:#1F9E9A;--surpastille:#491325;--fondaccent:#D2ECEB;--fonddonnee:#F2E9EC;--titre:#7A1F3D;--pcorps:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;--ptitre:Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=clair]){ --fond:#23111B;--surface:#32222B;--texte:#F4F4F6;--doux:#ABA5A9;--trait:#968E93;--bord:#5E5158;--zone:#2C1B25;--zonebord:#44353E;--principale:#9B576E;--principalebord:#9B576E;--surprincipale:#FFFFFF;--accent:#1F9E9A;--pastille:#1F9E9A;--surpastille:#491325;--fondaccent:#2D454A;--fonddonnee:#43394D;--titre:#F4F4F6;color-scheme:dark}}
+:root[data-theme=sombre]{ --fond:#23111B;--surface:#32222B;--texte:#F4F4F6;--doux:#ABA5A9;--trait:#968E93;--bord:#5E5158;--zone:#2C1B25;--zonebord:#44353E;--principale:#9B576E;--principalebord:#9B576E;--surprincipale:#FFFFFF;--accent:#1F9E9A;--pastille:#1F9E9A;--surpastille:#491325;--fondaccent:#2D454A;--fonddonnee:#43394D;--titre:#F4F4F6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 var(--pcorps)}
+main{max-width:1500px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 40px}
+header{display:flex;gap:20px;justify-content:space-between;align-items:flex-start}
+header img{height:52px;max-width:180px;object-fit:contain}
+h1{font:800 clamp(1.45rem,1.1rem + 1.6vw,2.2rem)/1.15 var(--ptitre);color:var(--titre);margin:0;text-wrap:balance}
+header p{margin:.4em 0 0;color:var(--doux);max-width:70ch}
+.outils{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+button{font:600 .875rem/1 var(--pcorps);color:var(--texte);background:var(--surface);border:1px solid var(--bord);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--trait)}
+button:disabled{opacity:.45;cursor:default}
+button.fort{background:var(--principale);color:var(--surprincipale);border-color:var(--principalebord)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cadre{overflow:auto;border:1px solid var(--zonebord);border-radius:14px;cursor:grab;max-height:82vh}
+.cadre.tire{cursor:grabbing;user-select:none}
+#dessin{display:block;margin:0 auto}
+.el{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.el:focus-visible .forme{stroke:var(--accent);stroke-width:4}
+.el:hover .forme{stroke:var(--accent)}
+.el,.li{transition:opacity .2s}
+.choisi .el:not(.actif),.choisi .li:not(.actif){opacity:.16}
+.choisi .li.actif .trace{stroke-width:2.8;stroke:var(--accent)}
+.panneau{margin-top:12px;border:1px solid var(--zonebord);border-radius:14px;background:var(--zone);padding:16px 20px;min-height:64px}
+.panneau h2{font:700 1.1rem/1.3 var(--ptitre);margin:0 0 .3em}
+.panneau p{margin:.3em 0;max-width:75ch;white-space:pre-line}
+.panneau small{color:var(--doux);font-size:.875rem}
+.panneau a{color:var(--titre)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.legende{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;margin:16px 0 0;font-size:.875rem}
+.legende li{display:flex;align-items:center;gap:8px}
+.puce{width:20px;height:14px;border-radius:4px;border:1.5px solid var(--bord);background:var(--surface)}
+.puce.principal{background:var(--principale);border-color:var(--principalebord)}
+.puce.accent{background:var(--fondaccent);border-color:var(--accent)}
+.puce.donnee{background:var(--fonddonnee);border-color:var(--trait)}
+.puce.externe{background:none;border:1.5px dashed var(--trait)}
+.puce.pointille{height:0;border:0;border-top:2px dashed var(--trait);border-radius:0;background:none}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+h3{font-size:1rem;margin:1em 0 .3em}
+footer{margin-top:16px;color:var(--doux);font-size:.875rem}
+footer p{margin:.15em 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.outils,.panneau,details{display:none}.cadre{border:0;overflow:visible;max-height:none}#dessin{width:100%!important;height:auto!important}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>AI assistant for a city library</h1><p>Fictional example: how a reader&#x27;s question gets a checked answer.</p></div></header>
+<div class="outils" id="outils" hidden>
+<button type="button" id="visite" class="fort">Guided tour</button>
+<button type="button" id="moins" aria-label="Zoom out">−</button>
+<button type="button" id="plus" aria-label="Zoom in">+</button>
+<button type="button" id="ajuster">Fit</button>
+<button type="button" id="theme">Light / dark</button>
+<button type="button" id="png">Download PNG</button>
+<button type="button" id="svg">Download SVG</button>
+</div>
+<div class="cadre" id="cadre" tabindex="0" role="region" aria-label="Diagram, scrollable area"><svg xmlns="http://www.w3.org/2000/svg" id="dessin" viewBox="0 0 1498.4 551" width="1498.4" height="551" data-complet="0 -80 1498.4 671" font-family="var(--pcorps)" role="group" aria-label="AI assistant for a city library"><rect x="0" y="-80" width="1498.4" height="671" fill="var(--fond)"/><g aria-hidden="true"><text x="24" y="-42" font-size="24" fill="var(--titre)" font-weight="800" text-anchor="start" font-family="var(--ptitre)">AI assistant for a city library</text><text x="24" y="-16" font-size="14" fill="var(--doux)" text-anchor="start">Fictional example: how a reader&#x27;s question gets a checked answer.</text><rect x="24" y="560" width="18" height="14" rx="4" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.5"/><text x="49" y="571.5" font-size="12.5" fill="var(--texte)" text-anchor="start">Component</text><rect x="133.8" y="560" width="18" height="14" rx="4" fill="var(--principale)" stroke="var(--principalebord)" stroke-width="1.5"/><text x="158.8" y="571.5" font-size="12.5" fill="var(--texte)" text-anchor="start">Core of the system</text><rect x="290.6" y="560" width="18" height="14" rx="4" fill="var(--fondaccent)" stroke="var(--accent)" stroke-width="1.5"/><text x="315.6" y="571.5" font-size="12.5" fill="var(--texte)" text-anchor="start">Human check</text><rect x="414.7" y="560" width="18" height="14" rx="4" fill="var(--fonddonnee)" stroke="var(--trait)" stroke-width="1.5"/><text x="439.7" y="571.5" font-size="12.5" fill="var(--texte)" text-anchor="start">Data</text><rect x="484.2" y="560" width="18" height="14" rx="4" fill="var(--fond)" stroke="var(--trait)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="509.2" y="571.5" font-size="12.5" fill="var(--texte)" text-anchor="start">Outside the system</text><path d="M646.6 567h18" stroke="var(--trait)" stroke-width="1.7" stroke-dasharray="5 4"/><text x="671.6" y="571.5" font-size="12.5" fill="var(--texte)" text-anchor="start">Only if needed</text></g><g transform="translate(24 24)"><rect x="0" y="0" width="1450.4" height="127" rx="14" fill="var(--zone)" stroke="var(--zonebord)"/><text x="16" y="24" font-size="13" fill="var(--doux)" font-weight="650" text-anchor="start">Readers</text><rect x="0" y="141" width="1450.4" height="132" rx="14" fill="var(--zone)" stroke="var(--zonebord)"/><text x="16" y="165" font-size="13" fill="var(--doux)" font-weight="650" text-anchor="start">Online service</text><rect x="0" y="287" width="1450.4" height="216" rx="14" fill="var(--zone)" stroke="var(--zonebord)"/><text x="16" y="311" font-size="13" fill="var(--doux)" font-weight="650" text-anchor="start">Library data</text><g class="li" data-id="l1" data-de="lecteur" data-vers="app"><path class="trace" d="M220 78L276 78" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M276 78L267 73.4L267 82.6Z" fill="var(--trait)"/></g><g class="li" data-id="l2" data-de="app" data-vers="gw"><path class="trace" d="M480 82L495 82Q504 82 504 91L504 211Q504 220 513 220L607.6 220" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M607.6 220L598.6 215.4L598.6 224.6Z" fill="var(--trait)"/><rect x="530" y="210" width="61.6" height="20" rx="5" fill="var(--fond)"/><text x="560.8" y="224" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">question</text></g><g class="li" data-id="l3" data-de="gw" data-vers="agent"><path class="trace" d="M811.6 220L867.6 220" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M867.6 220L858.6 215.4L858.6 224.6Z" fill="var(--trait)"/></g><g class="li" data-id="l4" data-de="agent" data-vers="cat"><path class="trace" d="M1071.6 222L1101.6 222Q1110.6 222 1110.6 231L1110.6 357Q1110.6 366 1119.6 366L1230.4 366" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M1230.4 366L1221.4 361.4L1221.4 370.6Z" fill="var(--trait)"/><rect x="1163.8" y="356" width="50.6" height="20" rx="5" fill="var(--fond)"/><text x="1189.1" y="370" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">search</text></g><g class="li" data-id="l5" data-de="agent" data-vers="reg"><path class="trace" d="M1071.6 240L1086.6 240Q1095.6 240 1095.6 249L1095.6 445Q1095.6 454 1104.6 454L1230.4 454" fill="none" stroke="var(--trait)" stroke-width="1.7"/><path d="M1230.4 454L1221.4 449.4L1221.4 458.6Z" fill="var(--trait)"/><rect x="1177.6" y="444" width="36.8" height="20" rx="5" fill="var(--fond)"/><text x="1196" y="458" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">read</text></g><g class="li" data-id="l6" data-de="agent" data-vers="h"><path class="trace" d="M1071.6 204L1116.6 204Q1125.6 204 1125.6 213L1125.6 213Q1125.6 222 1134.6 222L1230.4 222" fill="none" stroke="var(--trait)" stroke-width="1.7" stroke-dasharray="6 5"/><path d="M1230.4 222L1221.4 217.4L1221.4 226.6Z" fill="var(--trait)"/><rect x="1151.6" y="212" width="62.8" height="20" rx="5" fill="var(--fond)"/><text x="1183" y="226" font-size="12" fill="var(--texte)" font-weight="500" text-anchor="middle">if unsure</text></g><g class="el" data-id="lecteur" tabindex="0" role="button" aria-label="Reader. Asks a question"><rect class="forme" x="16" y="47.5" width="204" height="61" rx="10" fill="var(--fond)" stroke="var(--trait)" stroke-width="1.5" stroke-dasharray="6 4"/><path transform="translate(30 57.5)" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="66" y="73.5" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">Reader</text><text x="66" y="92.5" font-size="12.5" fill="var(--doux)" text-anchor="start">Asks a question</text></g><g class="el" data-id="app" tabindex="0" role="button" aria-label="Mobile app"><rect class="forme" x="276" y="55" width="204" height="54" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><path transform="translate(290 71)" d="M7 2.5h10v19H7zM11 18.5h2" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="326" y="87" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">Mobile app</text></g><g class="el" data-id="gw" tabindex="0" role="button" aria-label="Gateway. Checks access"><rect class="forme" x="607.6" y="189.5" width="204" height="61" rx="10" fill="var(--surface)" stroke="var(--bord)" stroke-width="1.4"/><path transform="translate(621.6 199.5)" d="M12 2.500l8 3v6c0 5-3.300 8.300-8 10-4.700-1.700-8-5-8-10v-6zM8.500 12l2.500 2.500 4.500-5" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="657.6" y="215.5" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">Gateway</text><text x="657.6" y="234.5" font-size="12.5" fill="var(--doux)" text-anchor="start">Checks access</text></g><g class="el" data-id="agent" tabindex="0" role="button" aria-label="AI agent. Searches, then writes"><rect class="forme" x="867.6" y="189" width="204" height="66" rx="10" fill="var(--principale)" stroke="var(--principalebord)" stroke-width="1.4"/><path transform="translate(881.6 201.5)" d="M11 3c.9 5.200 2.800 7.100 8 8-5.200.9-7.100 2.800-8 8-.9-5.200-2.800-7.100-8-8 5.200-.9 7.100-2.800 8-8M19 15.500c.4 2.100 1 2.700 3 3-2 .4-2.600 1-3 3-.4-2-1-2.600-3-3 2-.3 2.600-.9 3-3" fill="none" stroke="var(--surprincipale)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="917.6" y="217.5" font-size="14.5" fill="var(--surprincipale)" font-weight="650" text-anchor="start">AI agent</text><text x="917.6" y="236.5" font-size="12.5" fill="var(--surprincipale)" text-anchor="start">Searches, then writes</text></g><g class="el" data-id="h" tabindex="0" role="button" aria-label="Librarian. Handles hard cases"><rect class="forme" x="1230.4" y="191.5" width="204" height="61" rx="10" fill="var(--fondaccent)" stroke="var(--accent)" stroke-width="2.2"/><path transform="translate(1244.4 201.5)" d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20c0-3.6 2.9-5.6 6.5-5.6s6.5 2 6.5 5.6M16 4.6a3.3 3.3 0 0 1 0 6M18 14.8c2.2.8 3.5 2.6 3.5 5.2" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="1280.4" y="217.5" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">Librarian</text><text x="1280.4" y="236.5" font-size="12.5" fill="var(--texte)" text-anchor="start">Handles hard cases</text></g><g class="el" data-id="cat" tabindex="0" role="button" aria-label="Book catalog"><rect class="forme" x="1230.4" y="335.5" width="204" height="61" rx="10" fill="var(--fonddonnee)" stroke="var(--trait)" stroke-width="1.4"/><path transform="translate(1244.4 355)" d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="1280.4" y="371" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">Book catalog</text></g><g class="el" data-id="reg" tabindex="0" role="button" aria-label="Rules and hours"><rect class="forme" x="1230.4" y="423.5" width="204" height="61" rx="10" fill="var(--fonddonnee)" stroke="var(--trait)" stroke-width="1.4"/><path transform="translate(1244.4 443)" d="M6 2.5h8l4.5 4.5v14.5H6zM14 2.5V7h4.5M9 12h6M9 16h6" fill="none" stroke="var(--texte)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="1280.4" y="459" font-size="14.5" fill="var(--texte)" font-weight="650" text-anchor="start">Rules and hours</text></g></g></svg></div>
+<div class="panneau" id="panneau" aria-live="polite" hidden></div>
+<ul class="legende"><li><span class="puce standard"></span>Component</li><li><span class="puce principal"></span>Core of the system</li><li><span class="puce accent"></span>Human check</li><li><span class="puce donnee"></span>Data</li><li><span class="puce externe"></span>Outside the system</li><li><span class="puce pointille"></span>Only if needed</li></ul>
+<details><summary>Text version of the diagram</summary><h3>Elements</h3><ul><li><b>Reader</b> — Readers — Asks a question</li><li><b>Mobile app</b> — Readers</li><li><b>Gateway</b> — Online service — Checks access — Blocks requests that are not allowed and limits the number of questions per minute.</li><li><b>AI agent</b> — Online service — Searches, then writes — The agent picks the source, reads the results, then writes an answer with its references.</li><li><b>Librarian</b> — Online service — Handles hard cases</li><li><b>Book catalog</b> — Library data</li><li><b>Rules and hours</b> — Library data</li></ul><h3>Links</h3><ul><li>Reader → Mobile app</li><li>Mobile app → Gateway : question</li><li>Gateway → AI agent</li><li>AI agent → Book catalog : search</li><li>AI agent → Rules and hours : read</li><li>AI agent → Librarian : if unsure</li></ul></details>
+<footer></footer>
+</main>
+<script type="application/json" id="donnees">{"elements": {"lecteur": {"titre": "Reader", "texte": "Asks a question"}, "app": {"titre": "Mobile app"}, "gw": {"titre": "Gateway", "texte": "Checks access", "detail": "Blocks requests that are not allowed and limits the number of questions per minute."}, "agent": {"titre": "AI agent", "texte": "Searches, then writes", "detail": "The agent picks the source, reads the results, then writes an answer with its references."}, "h": {"titre": "Librarian", "texte": "Handles hard cases"}, "cat": {"titre": "Book catalog"}, "reg": {"titre": "Rules and hours"}}, "parcours": [{"titre": "The question arrives", "texte": "The reader writes in the app. The gateway checks that they may ask.", "montrer": ["lecteur", "app", "gw"]}, {"titre": "The agent reads the sources", "texte": "It does not answer from memory: it reads the catalog and the rules.", "montrer": ["agent", "cat", "reg"]}, {"titre": "A person stays in control", "texte": "When in doubt, the question goes to a librarian.", "montrer": ["agent", "h"]}], "L": {"standard": "Element", "principal": "Key element", "accent": "Watch point", "donnee": "Data", "externe": "External", "theme": "Light / dark", "moins": "Zoom out", "plus": "Zoom in", "ajuster": "Fit", "svg": "Download SVG", "png": "Download PNG", "visite": "Guided tour", "prec": "Previous", "suiv": "Next", "fermer": "Close", "texte": "Text version of the diagram", "elements": "Elements", "liens": "Links", "aide": "Click an element to see its links.", "source": "Source: ", "recoit": "Receives from", "envoie": "Goes to", "etape": "Step", "pointille": "Secondary link", "zone": "Diagram, scrollable area"}, "fichier": "ai-assistant-for-a-city-library"}</script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},D=JSON.parse($('donnees').textContent),L=D.L,
+ svg=$('dessin'),cadre=$('cadre'),pan=$('panneau'),racine=document.documentElement,
+ els=[].slice.call(svg.querySelectorAll('.el')),lis=[].slice.call(svg.querySelectorAll('.li')),
+ W=+svg.getAttribute('width'),H=+svg.getAttribute('height'),z=1,etape=-1,choix=null;
+$('outils').hidden=false;pan.hidden=false;
+function noeud(t,s,c){var e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e}
+function zoom(v){z=Math.max(.25,Math.min(3,v));svg.style.width=W*z+'px';svg.style.height=H*z+'px'}
+function ajuster(){zoom(Math.max(.62,Math.min(1.35,(cadre.clientWidth-2)/W)))}
+function allumer(ids,li){svg.classList.toggle('choisi',!!ids);
+ els.forEach(function(e){e.classList.toggle('actif',!!ids&&ids.indexOf(e.dataset.id)>=0)});
+ lis.forEach(function(e){e.classList.toggle('actif',!!li&&li(e))})}
+function accueil(){choix=null;etape=-1;allumer(null);pan.textContent='';pan.appendChild(noeud('small',L.aide))}
+function noms(ids){return ids.filter(function(x,i){return ids.indexOf(x)===i}).map(function(i){return D.elements[i].titre}).join(', ')}
+function choisir(id){
+ if(choix===id)return accueil();
+ choix=id;etape=-1;var e=D.elements[id],de=[],vers=[];
+ lis.forEach(function(l){if(l.dataset.vers===id)de.push(l.dataset.de);if(l.dataset.de===id)vers.push(l.dataset.vers)});
+ allumer([id].concat(de,vers),function(l){return l.dataset.de===id||l.dataset.vers===id});
+ pan.textContent='';pan.appendChild(noeud('h2',(e.date?e.date+' · ':'')+e.titre));
+ if(e.detail||e.texte)pan.appendChild(noeud('p',e.detail||e.texte));
+ if(de.length)pan.appendChild(noeud('p',L.recoit+' : '+noms(de)));
+ if(vers.length)pan.appendChild(noeud('p',L.envoie+' : '+noms(vers)));
+ if(e.lien){var a=noeud('a',e.lien);a.href=e.lien;a.target='_blank';a.rel='noopener noreferrer';pan.appendChild(a)}}
+function visiter(i){
+ var p=D.parcours[i];if(!p)return accueil();
+ choix=null;etape=i;var m=p.montrer,ids=m.slice(),precis=lis.some(function(l){return m.indexOf(l.dataset.id)>=0});
+ lis.forEach(function(l){if(m.indexOf(l.dataset.id)>=0)ids.push(l.dataset.de,l.dataset.vers)});
+ allumer(ids,function(l){return precis?m.indexOf(l.dataset.id)>=0:m.indexOf(l.dataset.de)>=0&&m.indexOf(l.dataset.vers)>=0});
+ pan.textContent='';pan.appendChild(noeud('small',L.etape+' '+(i+1)+' / '+D.parcours.length));
+ pan.appendChild(noeud('h2',p.titre));if(p.texte)pan.appendChild(noeud('p',p.texte));
+ var n=noeud('div',null,'nav'),b=[[L.prec,i-1,i===0],[L.suiv,i+1,i===D.parcours.length-1],[L.fermer,-1,false]].map(function(x){
+  var k=noeud('button',x[0]);k.type='button';k.disabled=x[2];k.onclick=function(){visiter(x[1]);var f=pan.querySelector('.nav button:nth-child(2)');(f&&!f.disabled?f:pan.querySelector('.nav button:last-child')||$('visite')).focus()};n.appendChild(k);return k});
+ pan.appendChild(n);
+ var c=svg.querySelector(precis?'.li.actif':'.el.actif');
+ if(c){var r=c.getBoundingClientRect(),q=cadre.getBoundingClientRect();
+  if(r.left<q.left||r.right>q.right)cadre.scrollLeft+=r.left+r.width/2-q.left-q.width/2;
+  if(r.top<q.top||r.bottom>q.bottom)cadre.scrollTop+=r.top+r.height/2-q.top-q.height/2}}
+var bouge=false;
+els.forEach(function(e){
+ e.addEventListener('click',function(v){v.stopPropagation();if(!bouge)choisir(e.dataset.id)});
+ e.addEventListener('keydown',function(v){if(v.key==='Enter'||v.key===' '){v.preventDefault();choisir(e.dataset.id)}})});
+svg.addEventListener('click',function(){if(!bouge&&etape<0)accueil()});
+document.addEventListener('keydown',function(v){
+ if(v.key==='Escape')accueil();
+ if(etape>=0&&document.activeElement!==cadre){if(v.key==='ArrowRight'&&etape<D.parcours.length-1)visiter(etape+1);if(v.key==='ArrowLeft'&&etape>0)visiter(etape-1)}});
+var t0=null;
+cadre.addEventListener('pointerdown',function(v){bouge=false;if(v.pointerType==='mouse'&&v.button===0)t0=[v.clientX,v.clientY,cadre.scrollLeft,cadre.scrollTop]});
+window.addEventListener('pointermove',function(v){if(!t0)return;var x=v.clientX-t0[0],y=v.clientY-t0[1];
+ if(Math.abs(x)+Math.abs(y)>5){bouge=true;cadre.classList.add('tire');cadre.scrollLeft=t0[2]-x;cadre.scrollTop=t0[3]-y}});
+window.addEventListener('pointerup',function(){t0=null;cadre.classList.remove('tire')});
+cadre.addEventListener('wheel',function(v){if(v.ctrlKey||v.metaKey){v.preventDefault();zoom(z*(v.deltaY<0?1.1:.9))}},{passive:false});
+$('plus').onclick=function(){zoom(z*1.2)};$('moins').onclick=function(){zoom(z/1.2)};$('ajuster').onclick=ajuster;
+if($('visite'))$('visite').onclick=function(){visiter(0)};
+$('theme').onclick=function(){var s=racine.dataset.theme?racine.dataset.theme==='sombre':matchMedia('(prefers-color-scheme:dark)').matches;racine.dataset.theme=s?'clair':'sombre'};
+function exporter(){var c=svg.cloneNode(true),v=svg.dataset.complet,p=v.split(' '),st=getComputedStyle(racine);
+ c.setAttribute('viewBox',v);c.setAttribute('width',p[2]);c.setAttribute('height',p[3]);c.removeAttribute('style');c.removeAttribute('class');
+ [].forEach.call(c.querySelectorAll('.actif'),function(e){e.classList.remove('actif')});
+ return{s:new XMLSerializer().serializeToString(c).replace(/var\(--(\w+)\)/g,function(m,k){return st.getPropertyValue('--'+k).trim().replace(/"/g,"'")}),w:+p[2],h:+p[3]}}
+function sauver(b,x){var a=noeud('a');a.href=URL.createObjectURL(b);a.download=D.fichier+x;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+$('svg').onclick=function(){sauver(new Blob([exporter().s],{type:'image/svg+xml'}),'.svg')};
+$('png').onclick=function(){var e=exporter(),i=new Image(),k=Math.min(2,8000/Math.max(e.w,e.h));
+ i.onload=function(){var c=document.createElement('canvas');c.width=e.w*k;c.height=e.h*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(function(b){sauver(b,'.png')})};
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(e.s)};
+accueil();ajuster();window.addEventListener('resize',ajuster);
+})();
+</script>
+</body>
+</html>
