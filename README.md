@@ -8,7 +8,7 @@ It is a skill for Claude. The script also runs on its own with Python, with noth
 
 ![Clicking a card, then following the guided tour](docs/images/demo.gif)
 
-**Try it:** download [docs/demo.html](docs/demo.html) (use the **Download raw file** button) and open it in your browser.
+**[Try it in your browser](https://fmarazi.github.io/diagrammes-interactifs/en.html)**, nothing to install.
 
 ## What it makes
 
@@ -31,14 +31,21 @@ It is a skill for Claude. The script also runs on its own with Python, with noth
 
 ### In the Claude app
 
-1. Download [docs/diagrammes-interactifs.skill](docs/diagrammes-interactifs.skill).
+1. Download [diagrammes-interactifs.skill](https://fmarazi.github.io/diagrammes-interactifs/diagrammes-interactifs.skill).
 2. Upload it in the skills section of the Claude settings. This depends on your plan and, on a work account, on your organization. If the file is refused, rename it to end in `.zip`.
 
 ### In Claude Code
 
+As a plugin:
+
+```
+/plugin install diagrammes-interactifs --marketplace fmarazi/diagrammes-interactifs
+```
+
+Or as a skill, from a terminal, for Claude Code and other agents:
+
 ```bash
-mkdir -p ~/.claude/skills
-git clone https://github.com/fmarazi/diagrammes-interactifs ~/.claude/skills/diagrammes-interactifs
+npx skills add fmarazi/diagrammes-interactifs
 ```
 
 ### Without Claude
@@ -138,7 +145,7 @@ Every example is fictional. Its source is in [`assets/exemples`](assets/exemples
 
 ### Process
 
-<img src="docs/images/processus.png" alt="Vertical process with two lanes" width="420">
+![Vertical process with two lanes](docs/images/processus.png)
 
 ### Org chart
 
@@ -160,6 +167,13 @@ Every example is fictional. Its source is in [`assets/exemples`](assets/exemples
 - Tested in Chrome, not yet in Safari or Firefox.
 - It does not draw number charts such as bars or curves.
 
+## What it runs, and privacy
+
+- The skill runs one Python script, `scripts/diagramme.py`, on your machine or in Claude's workspace. It reads your JSON file, your brand file and your logo, and writes the HTML, SVG and PNG files you ask for.
+- With `--png`, it opens the Chrome already installed, without a window, to take a picture of the diagram. It installs nothing.
+- Neither the script nor the pages it makes send or fetch any data. A page only opens a web address if you put one in a card and someone clicks it.
+- When you use the skill with Claude, what you describe is part of your conversation.
+
 ## Files
 
 | Path | Content |
@@ -170,7 +184,8 @@ Every example is fictional. Its source is in [`assets/exemples`](assets/exemples
 | `assets/chartes/` | Ready-made color sets |
 | `assets/exemples/` | One example per type |
 | `references/format.md` | All fields |
-| `docs/` | Demo, images and installable file |
+| `.claude-plugin/` | Plugin manifest and icon |
+| `docs/images/` | Pictures for this page |
 
 ## Contribute
 

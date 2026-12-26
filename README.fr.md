@@ -8,7 +8,7 @@ C'est un skill pour Claude. Le script fonctionne aussi seul avec Python, sans ri
 
 ![Un clic sur une carte, puis la visite guidée](docs/images/demo.gif)
 
-**Pour essayer :** téléchargez [docs/demo.html](docs/demo.html) (bouton **Download raw file**), puis ouvrez le fichier dans votre navigateur.
+**[Essayez-le dans votre navigateur](https://fmarazi.github.io/diagrammes-interactifs/)**, sans rien installer.
 
 ## Ce qu'il fait
 
@@ -31,14 +31,21 @@ C'est un skill pour Claude. Le script fonctionne aussi seul avec Python, sans ri
 
 ### Dans l'application Claude
 
-1. Téléchargez [docs/diagrammes-interactifs.skill](docs/diagrammes-interactifs.skill).
+1. Téléchargez [diagrammes-interactifs.skill](https://fmarazi.github.io/diagrammes-interactifs/diagrammes-interactifs.skill).
 2. Importez ce fichier dans la partie Skills des paramètres de Claude. Cela dépend de votre offre et, sur un compte professionnel, de votre organisation. Si le fichier est refusé, remplacez la fin de son nom par `.zip`.
 
 ### Dans Claude Code
 
+Comme plugin :
+
+```
+/plugin install diagrammes-interactifs --marketplace fmarazi/diagrammes-interactifs
+```
+
+Ou comme skill, depuis un terminal, pour Claude Code et d'autres agents :
+
 ```bash
-mkdir -p ~/.claude/skills
-git clone https://github.com/fmarazi/diagrammes-interactifs ~/.claude/skills/diagrammes-interactifs
+npx skills add fmarazi/diagrammes-interactifs
 ```
 
 ### Sans Claude
@@ -131,7 +138,7 @@ Tous les exemples sont fictifs. Leur source est dans [`assets/exemples`](assets/
 
 ### Processus
 
-<img src="docs/images/processus.png" alt="Processus vertical avec deux couloirs" width="420">
+![Processus vertical avec deux couloirs](docs/images/processus.png)
 
 ### Organigramme
 
@@ -152,6 +159,13 @@ Tous les exemples sont fictifs. Leur source est dans [`assets/exemples`](assets/
 - Les polices ne sont pas intégrées. Si l'une d'elles n'est pas installée sur l'appareil, une police proche la remplace.
 - Testé dans Chrome, pas encore dans Safari ni Firefox.
 - Pas de graphiques de chiffres (barres, courbes).
+
+## Ce qu'il exécute, et vos données
+
+- Le skill lance un seul script Python, `scripts/diagramme.py`, sur votre machine ou dans l'espace de travail de Claude. Il lit votre fichier JSON, votre charte et votre logo, puis écrit les fichiers HTML, SVG et PNG demandés.
+- Avec `--png`, il ouvre le Chrome déjà installé, sans fenêtre, pour prendre une image du diagramme. Il n'installe rien.
+- Ni le script ni les pages créées n'envoient ou ne reçoivent de données. Une page n'ouvre une adresse web que si vous en avez mis une dans une carte et que quelqu'un clique dessus.
+- Quand vous utilisez le skill avec Claude, ce que vous décrivez fait partie de votre conversation.
 
 ## Contribuer
 

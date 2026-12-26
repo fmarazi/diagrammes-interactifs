@@ -1,0 +1,8 @@
+{
+  "name": "fmarazi-skills",
+  "description": "Skills by Florian Ndjerié Marazi, in French and English.",
+  "owner": {"name": "Florian Ndjerié Marazi"},
+  "plugins": [
+    {"name": "diagrammes-interactifs", "source": "./", "description": "Interactive diagrams in your own brand colors, as one offline HTML file."}
+  ]
+}

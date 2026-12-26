@@ -1,0 +1,12 @@
+{
+  "name": "diagrammes-interactifs",
+  "displayName": "Diagrammes interactifs",
+  "version": "1.0.0",
+  "description": "Interactive diagrams in your own brand colors, as one offline HTML file with PNG and SVG export: architecture, process, org chart, sequence and timeline. French and English.",
+  "author": {"name": "Florian Ndjerié Marazi", "url": "https://github.com/fmarazi"},
+  "homepage": "https://fmarazi.github.io/diagrammes-interactifs/",
+  "repository": "https://github.com/fmarazi/diagrammes-interactifs",
+  "license": "MIT",
+  "keywords": ["diagrams", "flowchart", "architecture", "org-chart", "sequence-diagram", "timeline", "svg", "french"],
+  "skills": ["./"]
+}

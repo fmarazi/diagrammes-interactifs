@@ -871,7 +871,8 @@ def main():
                     p = Path(t) / "p.html"
                     p.write_text(f'<!doctype html><meta charset="utf-8"><style>*{{margin:0}}html{{overflow:hidden}}svg{{display:block}}</style>{seul}', encoding="utf-8")
                     png = s.with_suffix(".png").resolve()
-                    subprocess.run([nav, "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=2",
+                    bac = ["--no-sandbox"] if getattr(os, "geteuid", lambda: 1)() == 0 else []  # Chrome l'exige pour root (conteneurs)
+                    subprocess.run([nav, "--headless=new", "--disable-gpu", *bac, "--hide-scrollbars", "--force-device-scale-factor=2",
                                     f"--user-data-dir={t}/u", f"--window-size={w},{h}", f"--screenshot={png}", p.as_uri()], capture_output=True, timeout=90)
                     print(f"Créé : {png.name}") if png.is_file() else avis.append("PNG non créé : Chrome a échoué.")
     except Erreur as x:
